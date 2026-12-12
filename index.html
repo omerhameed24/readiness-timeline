@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settling-in · Readiness Timeline</title>
+  <meta name="description" content="Educational Design Thinking prototype: see whether your settling-in payments will be covered in time. Fictional data only.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="app-header">
+    <div class="app-header__row">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">◴</span>
+        <span class="brand__name">Settling-in · Readiness Timeline</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-sample" class="btn btn--ghost btn--sm">Load sample</button>
+        <button type="button" id="btn-blank" class="btn btn--ghost btn--sm">Start blank</button>
+      </div>
+    </div>
+    <p class="notice" role="note">
+      Educational prototype for a university Design Thinking course. Use <strong>fictional data only</strong>. Do not enter real bank details or amounts.
+    </p>
+  </header>
+
+  <!-- Step indicator -->
+  <nav class="steps" aria-label="Progress">
+    <ol class="steps__list" id="steps-list">
+      <li class="steps__item" data-step="s1"><span class="steps__num">1</span><span class="steps__label">My payments</span></li>
+      <li class="steps__item" data-step="s2"><span class="steps__num">2</span><span class="steps__label">My money</span></li>
+      <li class="steps__item" data-step="s3"><span class="steps__num">3</span><span class="steps__label">Timeline</span></li>
+      <li class="steps__item" data-step="s4"><span class="steps__num">4</span><span class="steps__label">Detail</span></li>
+    </ol>
+  </nav>
+
+  <main id="main" class="main">
+
+    <!-- ===================== SCREEN 1: MY PAYMENTS ===================== -->
+    <section class="screen" id="s1" aria-labelledby="s1-title" tabindex="-1">
+      <h1 class="screen__title" id="s1-title">My payments</h1>
+      <p class="screen__lead">What do you have to pay, and when? These are your settling-in costs.</p>
+
+      <div class="card">
+        <table class="data-table" id="payments-table">
+          <caption class="sr-only">Your settling-in payments</caption>
+          <thead>
+            <tr>
+              <th scope="col">Payment</th>
+              <th scope="col" class="num">Amount (€)</th>
+              <th scope="col">Due date</th>
+              <th scope="col"><span class="sr-only">Remove</span></th>
+            </tr>
+          </thead>
+          <tbody id="payments-body"><!-- rows injected --></tbody>
+        </table>
+        <p class="field-error" id="payments-error" role="alert"></p>
+        <button type="button" id="btn-add-payment" class="btn btn--ghost">+ Add payment</button>
+      </div>
+
+      <div class="screen__nav">
+        <span></span>
+        <button type="button" class="btn btn--primary" data-goto="s2">Next: my money →</button>
+      </div>
+    </section>
+
+    <!-- ===================== SCREEN 2: MY MONEY ===================== -->
+    <section class="screen" id="s2" aria-labelledby="s2-title" tabindex="-1" hidden>
+      <h1 class="screen__title" id="s2-title">My money</h1>
+      <p class="screen__lead">What is usable now, and what is still coming? Keep money you are only <em>expecting</em> separate from money you can use today.</p>
+
+      <div class="card">
+        <h2 class="card__title">Money I can use now</h2>
+        <div class="field-grid">
+          <div class="field">
+            <label for="usable-balance">Usable balance now (€)</label>
+            <input type="number" id="usable-balance" inputmode="decimal" min="0" step="0.01" autocomplete="off">
+            <p class="field-hint">Money already in an account you can spend from today.</p>
+          </div>
+          <div class="field">
+            <label for="buffer">Protected living buffer (€)</label>
+            <input type="number" id="buffer" inputmode="decimal" min="0" step="0.01" autocomplete="off">
+            <p class="field-hint">Kept aside for everyday living, not used to pay the big costs.</p>
+          </div>
+        </div>
+        <p class="field-error" id="money-error" role="alert"></p>
+        <p class="running-note" id="available-note"></p>
+      </div>
+
+      <div class="card">
+        <h2 class="card__title">Money I am still expecting</h2>
+        <p class="card__hint">A transfer from home or a blocked-account payout. <strong>Enter your own best estimate</strong> of the date it becomes <em>usable for spending</em>, not the date it is sent. If you do not know, say so.</p>
+        <div id="expected-list"><!-- expected fund cards injected --></div>
+        <button type="button" id="btn-add-expected" class="btn btn--ghost">+ Add expected funds</button>
+      </div>
+
+      <div class="screen__nav">
+        <button type="button" class="btn btn--ghost" data-goto="s1">← Back</button>
+        <button type="button" class="btn btn--primary" data-goto="s3" id="btn-show-timeline">Show my timeline →</button>
+      </div>
+    </section>
+
+    <!-- ===================== SCREEN 3: TIMELINE ===================== -->
+    <section class="screen" id="s3" aria-labelledby="s3-title" tabindex="-1" hidden>
+      <h1 class="screen__title" id="s3-title">Readiness timeline</h1>
+      <p class="screen__lead" id="timeline-asof"></p>
+
+      <div class="summary" id="timeline-summary" role="status"><!-- summary injected --></div>
+
+      <div class="timeline" id="timeline-list"><!-- obligations injected --></div>
+
+      <p class="legend">
+        <span class="badge badge--ok">On track</span> covered by money usable in time ·
+        <span class="badge badge--cond">Conditional</span> only covered if an estimated/unknown date holds ·
+        <span class="badge badge--risk">At risk</span> a shortfall remains on the day.
+      </p>
+
+      <div class="screen__nav">
+        <button type="button" class="btn btn--ghost" data-goto="s2">← Back to my money</button>
+        <span></span>
+      </div>
+    </section>
+
+    <!-- ===================== SCREEN 4: PAYMENT DETAIL ===================== -->
+    <section class="screen" id="s4" aria-labelledby="s4-title" tabindex="-1" hidden>
+      <h1 class="screen__title" id="s4-title">Payment readiness detail</h1>
+      <p class="screen__lead" id="detail-subtitle"></p>
+
+      <div class="card" id="detail-breakdown"><!-- breakdown injected --></div>
+
+      <div class="card" id="detail-revise-wrap">
+        <h2 class="card__title">Revise an estimate</h2>
+        <p class="card__hint">Not sure about the date your money becomes usable? Change it here and watch the readiness update. This is the question the prototype is really testing: whether you can estimate that date.</p>
+        <div id="detail-revise"><!-- revise controls injected --></div>
+      </div>
+
+      <div class="screen__nav">
+        <button type="button" class="btn btn--ghost" data-goto="s3">← Back to timeline</button>
+        <span></span>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>Readiness Timeline · prototype v1 · Design Thinking (INB-M) · planning aid only, not financial advice · all figures fictional.</p>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
